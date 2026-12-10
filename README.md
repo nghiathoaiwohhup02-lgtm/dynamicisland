@@ -27,6 +27,7 @@ Cách đảo hoạt động:
 - **Dạng viên thuốc** như Dynamic Island của iPhone.
 - **Kéo để dời chỗ**: nhấn giữ đảo rồi kéo tới bất cứ đâu, kể cả đặt lên taskbar. Đảo ở nửa dưới màn hình thì bảng mở rộng bung lên trên. Vị trí được nhớ cho lần sau; muốn về chỗ cũ thì chọn *Đưa đảo về giữa màn hình* ở khay hệ thống.
 - **Cập nhật**: mở bản mới là bản cũ tự tắt; đảo báo "Đã cập nhật lên bản …".
+- **Khởi động cùng Windows**: bật sẵn từ lần chạy đầu. Mỗi lần mở bản mới, Windows được trỏ sang đúng file `.exe` đó, nên lần đăng nhập sau không mở nhầm bản cũ (kể cả khi đã xóa file bản cũ). Tắt ở menu khay, hoặc ở Task Manager → Startup apps; menu khay luôn hiện đúng trạng thái, và bật lại từ menu khay là chạy được ngay cả khi đã tắt ở Task Manager.
 - **Thu gọn**: hiện giờ và ngày. Khi đang phát nhạc hoặc đang chạy Pomodoro, đảo dài ra và hiện hoạt động đó (Pomodoro được ưu tiên).
 - **Mở rộng**: rê chuột vào đảo (hoặc bấm). Bảng mở rộng gọn cỡ một cụm nút trên ribbon Revit. Rời chuột ra thì tự thu lại.
 - **Báo tin**: đảo bung ra vài giây khi đổi bài, đổi âm lượng bằng phím, cắm/rút sạc, pin dưới 20% và 10%, hết giờ Pomodoro.

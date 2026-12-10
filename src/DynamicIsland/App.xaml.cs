@@ -38,6 +38,8 @@ public partial class App : Application
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"DynamicIsland/{TrayIcon.Version}");
 
         var settings = SettingsStore.Load();
+        var startupJustEnabled = StartupRegistration.Sync(settings);
+        var autostart = e.Args.Contains(StartupRegistration.AutostartArgument, StringComparer.OrdinalIgnoreCase);
         var context = new IslandContext(settings, _http, Dispatcher);
 
         // Khởi tạo module trước khi hiện cửa sổ để giao diện không gắn vào module chưa sẵn sàng.
@@ -47,12 +49,12 @@ public partial class App : Application
         _window = new IslandWindow(_viewModel, settings);
         _window.Show();
         _tray = new TrayIcon(_window.ToggleUserVisibility, _window.ResetPosition, Restart, Shutdown);
-        AnnounceStart(settings);
-        Log.Info($"Đã khởi động bản {TrayIcon.Version}");
+        AnnounceStart(settings, autostart, startupJustEnabled);
+        Log.Info($"Đã khởi động bản {TrayIcon.Version}{(autostart ? " cùng Windows" : "")}");
     }
 
     // Báo trên đảo (và ở khay hệ thống) rằng đã cài/cập nhật thành công, kèm số phiên bản.
-    private void AnnounceStart(SettingsStore settings)
+    private void AnnounceStart(SettingsStore settings, bool autostart, bool startupJustEnabled)
     {
         var version = TrayIcon.Version;
         var previous = settings.Current.LastRunVersion;
@@ -60,9 +62,10 @@ public partial class App : Application
             ? ("Đã cài đặt thành công", $"Dynamic Island {version} đang chạy")
             : previous != version
                 ? ($"Đã cập nhật lên bản {version}", $"Từ bản {previous}")
-                : ("Dynamic Island đã khởi động", $"Bản {version}");
+                : ("Dynamic Island đã khởi động", autostart ? $"Cùng Windows · bản {version}" : $"Bản {version}");
+        if (startupJustEnabled) message += " · tự mở cùng Windows";
 
-        if (previous != version)
+        if (previous != version || startupJustEnabled)
         {
             settings.Current.LastRunVersion = version;
             settings.Save();

@@ -19,6 +19,9 @@ public sealed class AppSettings
     /// <summary>Phiên bản chạy lần trước, để báo "đã cập nhật" khi mở bản mới.</summary>
     public string? LastRunVersion { get; set; }
 
+    /// <summary>Đã bật sẵn khởi động cùng Windows (chỉ làm một lần). Tắt ở menu khay thì không tự bật lại.</summary>
+    public bool StartupDefaultApplied { get; set; }
+
     /// <summary>Id các tab muốn ẩn, vd. ["media", "water"]. Xem Id trong README.</summary>
     public List<string> HiddenModules { get; set; } = [];
 

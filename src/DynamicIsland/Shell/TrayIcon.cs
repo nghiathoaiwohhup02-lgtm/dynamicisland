@@ -16,15 +16,23 @@ internal sealed class TrayIcon : IDisposable
     {
         _iconImage = CreateIcon();
 
-        var startup = new Forms.ToolStripMenuItem("Khởi động cùng Windows") { CheckOnClick = true };
-        try { startup.Checked = StartupRegistration.IsEnabled; } catch { }
-        startup.CheckedChanged += (_, _) =>
+        // Dấu tích luôn đọc lại từ registry: có thể đã bật/tắt ở Task Manager trong lúc đảo đang chạy.
+        var startup = new Forms.ToolStripMenuItem("Khởi động cùng Windows");
+        void RefreshStartup()
         {
-            try { StartupRegistration.Set(startup.Checked); }
+            try { startup.Checked = StartupRegistration.IsEnabled; }
+            catch { startup.Checked = false; }
+        }
+        RefreshStartup();
+        startup.Click += (_, _) =>
+        {
+            try { StartupRegistration.Set(!startup.Checked); }
             catch (Exception ex) { Log.Error("Không ghi được khóa Run", ex); }
+            RefreshStartup();
         };
 
         var menu = new Forms.ContextMenuStrip();
+        menu.Opening += (_, _) => RefreshStartup();
         menu.Items.Add(new Forms.ToolStripMenuItem($"Dynamic Island {Version}") { Enabled = false });
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Ẩn / hiện đảo", null, (_, _) => toggleVisible());

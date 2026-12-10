@@ -15,7 +15,10 @@ public sealed partial class OverviewModule : IslandModule
 {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMinutes(20) };
+    private static readonly TimeSpan RefreshEvery = TimeSpan.FromMinutes(20);
+    // Mở cùng Windows thì mạng thường chưa kết nối xong: lỗi thì thử lại sớm thay vì chờ 20 phút.
+    private static readonly TimeSpan RetryAfterError = TimeSpan.FromMinutes(1);
+    private readonly DispatcherTimer _refresh = new() { Interval = RefreshEvery };
     private WeatherService _weather = null!;
 
     [ObservableProperty] private string _time = "";
@@ -87,11 +90,13 @@ public sealed partial class OverviewModule : IslandModule
                 var label = Vietnamese.TextInfo.ToTitleCase(day.Date.ToString("ddd", Vietnamese));
                 Forecast.Add(new ForecastItem(label, WeatherService.Describe(day.Code).Icon, $"{Math.Round(day.Min)}/{Math.Round(day.Max)}°"));
             }
+            _refresh.Interval = RefreshEvery;
         }
         catch (Exception ex)
         {
             Log.Error("Lấy thời tiết lỗi", ex);
             Condition = "Không lấy được thời tiết";
+            _refresh.Interval = RetryAfterError;
         }
     }
 
