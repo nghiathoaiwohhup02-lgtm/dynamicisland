@@ -51,8 +51,15 @@ public sealed partial class PomodoroModule : IslandModule
 
     public bool IsBreak => Phase is PomodoroPhase.ShortBreak or PomodoroPhase.LongBreak;
 
+    /// <summary>Việc đang làm (chọn ở đây hoặc bấm nút Pomodoro cạnh việc trong Trợ lý ngày).</summary>
+    public WorkFocus Focus => Context.Focus;
+
     protected override Task OnInitializeAsync()
     {
+        Focus.StartPomodoro = () =>
+        {
+            if (!IsRunning && Phase is PomodoroPhase.Idle or PomodoroPhase.Work) StartPause();
+        };
         _tick.Tick += (_, _) => OnTick();
         Remaining = Length(PomodoroPhase.Work);
         return Task.CompletedTask;
@@ -97,6 +104,9 @@ public sealed partial class PomodoroModule : IslandModule
         if (Phase == PomodoroPhase.Idle) BeginPhase(PomodoroPhase.Work, autoStart: true);
         else Resume();
     }
+
+    [RelayCommand]
+    private void NextTask() => Focus.Next();
 
     [RelayCommand]
     private void Reset()
@@ -153,6 +163,9 @@ public sealed partial class PomodoroModule : IslandModule
         if (Phase == PomodoroPhase.Work)
         {
             CompletedRounds++;
+            // Chỉ ghi vòng chạy hết giờ (bỏ qua bằng nút "Bỏ qua" thì không tính) để Trợ lý ngày tổng kết.
+            if (announce)
+                ActivityLog.Append(ActivityLog.Pomodoro, DateTime.Now, Focus.Current?.Id ?? "", Focus.Current?.Name ?? "");
             var longBreak = CompletedRounds % Math.Max(1, S.PomodoroRoundsBeforeLongBreak) == 0;
             var next = longBreak ? PomodoroPhase.LongBreak : PomodoroPhase.ShortBreak;
             if (announce)

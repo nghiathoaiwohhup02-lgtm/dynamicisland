@@ -44,6 +44,21 @@ public sealed class AppSettings
     public string WorkStart { get; set; } = "08:00";
     public string WorkEnd { get; set; } = "17:30";
 
+    /// <summary>Trợ lý ngày: giờ báo việc cần tiếp tục (HH:mm). Máy tắt lúc đó thì báo ngay khi bật.</summary>
+    public string DayStart { get; set; } = "08:45";
+
+    /// <summary>Trợ lý ngày: giờ nhắc tổng kết ngày (HH:mm).</summary>
+    public string DayEnd { get; set; } = "18:30";
+
+    /// <summary>Trợ lý ngày chỉ báo và nhắc từ thứ 2 tới thứ 6.</summary>
+    public bool DayWeekdaysOnly { get; set; } = true;
+
+    /// <summary>Thư mục lưu file tổng kết (tong-ket-ngay.csv, tong-ket-viec.csv), mở bằng Excel.</summary>
+    public string DailyReportFolder { get; set; } = @"%USERPROFILE%\Documents\Tong-ket-ngay";
+
+    /// <summary>Đã áp bộ tab mặc định theo phiên bản này (ẩn các tab ít dùng). Tăng số khi đổi bộ tab mặc định.</summary>
+    public int ModuleLayoutVersion { get; set; }
+
     /// <summary>Giờ nhắc uống vitamin mỗi sáng (HH:mm). Để trống = tắt.</summary>
     public string VitaminTime { get; set; } = "08:00";
 

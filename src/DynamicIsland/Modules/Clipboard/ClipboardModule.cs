@@ -59,7 +59,7 @@ public sealed partial class ClipboardModule : IslandModule
 
     private static string MakePreview(string text)
     {
-        var oneLine = string.Join(" ", text.Split(['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries)).Trim();
+        var oneLine = string.Join(" ", text.Split(new[] { '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries)).Trim();
         return oneLine.Length > 120 ? oneLine[..120] + "…" : oneLine;
     }
 

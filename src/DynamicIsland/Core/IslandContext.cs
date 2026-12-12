@@ -16,4 +16,7 @@ public sealed class IslandContext
     public SettingsStore Settings { get; }
     public HttpClient Http { get; }
     public Dispatcher Dispatcher { get; }
+
+    /// <summary>Việc đang làm, dùng chung giữa Trợ lý ngày và Pomodoro.</summary>
+    public WorkFocus Focus { get; } = new();
 }
