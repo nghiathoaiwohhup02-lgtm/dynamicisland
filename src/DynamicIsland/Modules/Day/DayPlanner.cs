@@ -77,7 +77,12 @@ public static class DayPlanner
             }
         }
 
-        if (percent >= 100) parts.Add("Đã xong");
+        if (percent >= 100)
+        {
+            // Sớm/trễ so với hạn đã có trên nhãn "Xong …" (cam nếu trễ).
+            parts.Add($"Hoàn thành {project.CompletedOn ?? today:dd/MM/yyyy}" + (project.Deadline is DateTime due ? $" · hạn {due:dd/MM}" : ""));
+            atRisk = project.IsLate;
+        }
         else if (gain is double g)
         {
             var finish = AddWorkdays(today, Math.Max(0, (int)Math.Ceiling((100 - percent) / g) - 1), weekdaysOnly);

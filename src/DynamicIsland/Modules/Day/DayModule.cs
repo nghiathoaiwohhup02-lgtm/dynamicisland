@@ -30,7 +30,7 @@ public sealed partial class DayModule : IslandModule
     private static readonly HashSet<string> Persisted =
     [
         nameof(DayProject.Name), nameof(DayProject.Deadline), nameof(DayProject.ManualPercent), nameof(DayProject.Target),
-        nameof(DayProject.MissReason), nameof(DayTask.Percent), nameof(Interruption.Minutes),
+        nameof(DayProject.MissReason), nameof(DayProject.CompletedOn), nameof(DayTask.Percent), nameof(Interruption.Minutes),
     ];
 
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(30) };
@@ -142,7 +142,7 @@ public sealed partial class DayModule : IslandModule
         var risk = open.Where(p => p.IsAtRisk).Select(p => p.Name).ToList();
         return risk.Count > 0
             ? $"Nguy cơ trễ hạn: {string.Join(", ", risk.Take(2))}{(risk.Count > 2 ? "..." : "")}. Bấm để đặt kế hoạch"
-            : $"{open.Count} việc to đang làm. Bấm để chọn việc hôm nay và đặt mục tiêu";
+            : $"{open.Count} Task đang làm. Bấm để chọn việc hôm nay và đặt mục tiêu";
     }
 
     /// <summary>Tính lại số liệu, dự báo, danh sách hiển thị và các dòng chữ.</summary>
@@ -172,8 +172,8 @@ public sealed partial class DayModule : IslandModule
         CompactText = Mode == DayMode.Morning ? "Đặt kế hoạch hôm nay" : "Tổng kết ngày";
         StatsText = $"+{gained}% · {stats.Pomodoro} Pomodoro · phát sinh {FormatMinutes(minutes)} · {stats.Water} cốc nước · {stats.Sync} lần Sync";
         PlanText = planned.Count == 0
-            ? "Tick việc to sẽ làm hôm nay, kéo để đặt mục tiêu %."
-            : $"Hôm nay làm {planned.Count} việc to.";
+            ? "Tick Task sẽ làm hôm nay, kéo để đặt mục tiêu %."
+            : $"Hôm nay làm {planned.Count} Task.";
         SummaryText = planned.Count == 0
             ? "Hôm nay chưa đặt mục tiêu. Các việc có thay đổi:"
             : $"Đạt {met}/{planned.Count} mục tiêu · tăng tổng {gained}% · phát sinh {Interruptions.Count} việc, {FormatMinutes(minutes)}";
@@ -387,13 +387,48 @@ public sealed partial class DayModule : IslandModule
                 : [new FocusOption(p.Id, p.Name)])
             .ToList();
 
+    // ---------- Kéo thả sắp xếp ----------
+
+    /// <summary>Kéo được Task lên Task khác, hoặc việc con lên việc con cùng Task.</summary>
+    public bool CanMove(object item, object target) => !ReferenceEquals(item, target) && (item, target) switch
+    {
+        (DayProject, DayProject) => true,
+        (DayTask a, DayTask b) => OwnerOf(a) is { } owner && owner.Children.Contains(b),
+        _ => false,
+    };
+
+    /// <summary>Đặt <paramref name="item"/> ngay trước (hoặc sau) <paramref name="target"/>. Thứ tự được lưu lại.</summary>
+    public void Move(object item, object target, bool after)
+    {
+        if (!CanMove(item, target)) return;
+        switch (item)
+        {
+            case DayProject p: MoveIn(Projects, p, (DayProject)target, after); break;
+            case DayTask t when OwnerOf(t) is { } owner: MoveIn(owner.Children, t, (DayTask)target, after); break;
+        }
+        QueueSave();
+    }
+
+    private DayProject? OwnerOf(DayTask task) => Projects.FirstOrDefault(p => p.Children.Contains(task));
+
+    private static void MoveIn<T>(ObservableCollection<T> list, T item, T target, bool after)
+    {
+        var from = list.IndexOf(item);
+        var to = list.IndexOf(target) + (after ? 1 : 0);
+        if (from < to) to--;
+        if (from < 0 || to < 0 || from == to) return;
+        list.Move(from, Math.Min(to, list.Count - 1));
+    }
+
     // ---------- Theo dõi thay đổi, lưu ----------
 
     partial void OnNoteChanged(string value) => QueueSave();
 
     private void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        foreach (var item in e.NewItems ?? Array.Empty<object>()) Watch(item);
+        // Kéo đổi chỗ (Move) không thêm phần tử mới: không gắn theo dõi lần nữa.
+        if (e.Action != NotifyCollectionChangedAction.Move)
+            foreach (var item in e.NewItems ?? Array.Empty<object>()) Watch(item);
         QueueSave();
     }
 

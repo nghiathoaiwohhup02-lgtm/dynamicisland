@@ -32,7 +32,8 @@ public sealed partial class VitaminModule : IslandModule
     public override string Id => "vitamin";
     public override string Title => "Vitamin";
     public override string Glyph => "";
-    public override int LivePriority => 38;
+    // Cao nhất: chưa uống vitamin thì đảo thu gọn luôn hiện lời nhắc, trên cả Trợ lý ngày và Nhắc Sync.
+    public override int LivePriority => 50;
 
     public ObservableCollection<VitaminDay> Week { get; } = [];
 

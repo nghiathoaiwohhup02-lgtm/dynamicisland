@@ -7,7 +7,7 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 | Tab (Id) | Chức năng |
 | --- | --- |
 | Tổng quan (`overview`) | Đồng hồ, ngày, thời tiết hiện tại và 3 ngày tới (Open-Meteo, không cần API key). |
-| Trợ lý ngày (`day`) | Việc to (hạng mục) chứa việc con; % việc to là trung bình % việc con, chưa có việc con thì kéo trực tiếp. Việc to có hạn chót; trợ lý tính tốc độ thật (3 tuần gần nhất), dự báo ngày xong và tô đỏ việc có nguy cơ trễ. **8:45** (thứ 2 tới thứ 6; máy tắt thì báo khi bật): tick việc to làm hôm nay và đặt mục tiêu %, có gợi ý theo tốc độ thật hoặc theo tốc độ cần để kịp hạn. **Trong ngày**: đảo chỉ hiện việc hôm nay, kéo % việc con, nút ▶ cạnh việc để chạy Pomodoro cho việc đó, ô "Phát sinh" bấm 15'/30'/60'/120' để ghi việc phát sinh và số phút mất. **18:30**: xem việc nào đạt mục tiêu, chưa đạt thì chọn lý do (bị chen việc, chờ người khác, ước sai, khác), xem gợi ý mục tiêu ngày mai, bấm "Lưu tổng kết". Kế hoạch, danh sách việc và tổng kết nằm trong cửa sổ riêng (nút cửa sổ trên đảo). Việc to xong 100% tự rời danh sách hôm sau; quên lưu thì sang ngày mới tự lưu. File Excel (CSV) ở `Documents\Tong-ket-ngay`: `tong-ket-ngay.csv` mỗi ngày một dòng, `tong-ket-viec.csv` từng việc to, việc con, việc phát sinh. Lần đầu mở bản 0.7, dữ liệu tab Việc cũ được chuyển sang: mỗi nhóm thành một việc to, mỗi đầu việc thành việc con. |
+| Trợ lý ngày (`day`) | Task (hạng mục) chứa việc con; % Task là trung bình % việc con, chưa có việc con thì kéo trực tiếp. Nắm biểu tượng ≡ bên trái Task hay việc con rồi kéo lên xuống để sắp xếp (vạch xanh chỉ chỗ thả; việc con chỉ đổi chỗ trong cùng Task). Đạt 100% thì tự ghi **ngày hoàn thành** (nhãn xanh "Xong hôm nay", cam nếu trễ hạn; bấm vào để sửa: Hôm qua, chọn trên lịch, hoặc gõ "hôm qua", "thứ 4", "10/12"); ngày xong hiện cạnh tên ở Tổng kết tối kèm sớm/trễ bao nhiêu ngày so với hạn, và được ghi vào cột `NgayXong` của file CSV. Task có hạn chót (bấm nút lịch: Hôm nay, Ngày mai, Thứ 6 này, Thứ 2 tuần sau, 1 tuần nữa, chọn trên lịch, hoặc gõ "mai", "thứ 6", "3 ngày", "20/12"); trợ lý tính tốc độ thật (3 tuần gần nhất), dự báo ngày xong và tô đỏ việc có nguy cơ trễ. **8:45** (thứ 2 tới thứ 6; máy tắt thì báo khi bật): tick việc to làm hôm nay và đặt mục tiêu %, có gợi ý theo tốc độ thật hoặc theo tốc độ cần để kịp hạn. **Trong ngày**: đảo chỉ hiện việc hôm nay, kéo % việc con, nút ▶ cạnh việc để chạy Pomodoro cho việc đó, ô "Phát sinh" bấm 15'/30'/60'/120' để ghi việc phát sinh và số phút mất. **18:30**: xem việc nào đạt mục tiêu, chưa đạt thì chọn lý do (bị chen việc, chờ người khác, ước sai, khác), xem gợi ý mục tiêu ngày mai, bấm "Lưu tổng kết". Kế hoạch, danh sách việc và tổng kết nằm trong cửa sổ riêng (nút cửa sổ trên đảo). Task xong 100% tự rời danh sách hôm sau; quên lưu thì sang ngày mới tự lưu. File Excel (CSV) ở `Documents\Tong-ket-ngay`: `tong-ket-ngay.csv` mỗi ngày một dòng, `tong-ket-viec.csv` từng Task, việc con, việc phát sinh (file có cột cũ được đổi tên thành `*.ban-cu.csv` rồi tạo file mới). Lần đầu mở bản 0.7, dữ liệu tab Việc cũ được chuyển sang: mỗi nhóm thành một việc to, mỗi đầu việc thành việc con. |
 | Báo cáo email (`report`) | Khi file báo cáo buổi sáng của hôm nay (`bao-cao-yyyy-MM-dd.html`) xuất hiện trong thư mục `Bao-cao-email`, đảo báo; bấm vào là mở trên trình duyệt. |
 | Nhạc (`media`) | Thu gọn chỉ hiện sóng nhạc cho kín đáo. Mở ra mới thấy tên bài, ca sĩ, ảnh bìa, nút trước/phát/tiếp. Không báo khi đổi bài. Dùng được với Spotify, YouTube trên Edge/Chrome, VLC... |
 | Pomodoro (`pomodoro`) | 25 phút tập trung, 5 phút nghỉ, sau 4 vòng nghỉ 15 phút. Có âm báo khi hết giờ. Dòng "việc" dưới đồng hồ: bấm để chọn việc từ Trợ lý ngày; mỗi vòng xong được tính cho việc đó. |
@@ -23,7 +23,7 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 
 Không dùng tab nào thì thêm Id của nó vào `HiddenModules` trong cấu hình.
 
-Từ bản 0.6 chỉ bật sẵn: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Ghi chú. Các tab Báo cáo email, Vitamin, Việc, Khay file, Clipboard, Pin và âm lượng, Nút nhanh được ẩn (một lần, khi mở bản 0.6). Muốn hiện lại tab nào thì xóa Id của nó khỏi `HiddenModules` rồi khởi động lại.
+Bật sẵn: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Vitamin, Ghi chú. Các tab Báo cáo email, Việc, Khay file, Clipboard, Pin và âm lượng, Nút nhanh được ẩn (một lần, khi mở bản 0.6). Vitamin bị ẩn ở bản 0.6 và 0.7, được bật lại một lần khi mở bản 0.8. Muốn hiện lại tab nào thì xóa Id của nó khỏi `HiddenModules` rồi khởi động lại.
 
 Cách đảo hoạt động:
 
@@ -70,7 +70,7 @@ File `%AppData%\DynamicIsland\settings.json` được tạo ở lần chạy đ�
   "PomodoroShortBreakMinutes": 5,
   "PomodoroLongBreakMinutes": 15,
   "PomodoroRoundsBeforeLongBreak": 4,
-  "HiddenModules": ["report", "vitamin", "tasks", "files", "clipboard", "system", "quick"],
+  "HiddenModules": ["report", "tasks", "files", "clipboard", "system", "quick"],
   "EmailReportFolder": "%USERPROFILE%\\Bao-cao-email",
   "SyncReminderMinutes": 30,         // 0 = tắt nhắc Sync
   "WaterReminderMinutes": 60,        // 0 = tắt nhắc uống nước
@@ -126,3 +126,5 @@ Mỗi tiện ích là một module độc lập. Hướng dẫn thêm module m�
 - Thêm: nhắc Sync with Central, nhắc uống nước.
 - **0.6**: Trợ lý ngày (báo đầu ngày, tổng kết cuối ngày); chỉ bật sẵn 7 tab hay dùng.
 - **0.7**: Trợ lý ngày theo đúng quy trình: việc to/việc con, mục tiêu buổi sáng, hạn chót và dự báo, việc phát sinh tính giờ, Pomodoro gắn việc, lý do chưa đạt, cửa sổ riêng.
+- **0.8**: bật lại nhắc uống vitamin; cửa sổ Trợ lý ngày kiểu iOS (thanh tiêu đề tối, nút "+" thêm việc, ô có chữ gợi ý, chọn hạn chót bằng lịch và chữ).
+- **0.9**: "việc to" đổi tên thành Task; kéo ≡ để sắp xếp Task và việc con; ngày hoàn thành tự ghi, sửa được, hiện ở Tổng kết tối và file CSV.
