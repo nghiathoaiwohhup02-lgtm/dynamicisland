@@ -6,7 +6,8 @@
         Title="Trợ lý ngày" Width="780" Height="660" MinWidth="580" MinHeight="460"
         WindowStartupLocation="CenterScreen" Background="#FF1C1C1E" Foreground="{StaticResource TextBrush}"
         FontFamily="Segoe UI Variable Text, Segoe UI" ShowInTaskbar="True"
-        TextOptions.TextFormattingMode="Display">
+        TextOptions.TextFormattingMode="Display"
+        AllowDrop="True" PreviewDragOver="WindowPreviewDragOver" PreviewDrop="WindowPreviewDrop" DragLeave="WindowDragLeave">
     <!--
         Giao diện kiểu iOS (chế độ tối): nền #1C1C1E, nhóm bo góc #2C2C2E, đường kẻ mảnh #38383A,
         màu nhấn xanh #0A84FF, xanh lá #30D158, cam #FF9F0A, đỏ #FF453A.
@@ -203,6 +204,47 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Nút ngày hoàn thành: xanh lá, trễ hạn thì cam -->
+        <Style x:Key="DoneChip" TargetType="ToggleButton" BasedOn="{StaticResource DeadlineChip}">
+            <Setter Property="Foreground" Value="{StaticResource GreenBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Bg" Background="#2630D158" CornerRadius="8" Padding="10,5">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#4030D158" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsLate}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource OrangeBrush}" />
+                                <Setter TargetName="Bg" Property="Background" Value="#26FF9F0A" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tay nắm ≡ để kéo đổi chỗ -->
+        <Style x:Key="DragHandle" TargetType="TextBlock">
+            <Setter Property="Text" Value="&#xE700;" />
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource Tertiary}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="4,6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="SizeNS" />
+            <Setter Property="ToolTip" Value="Kéo lên xuống để sắp xếp" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <!-- Thanh chuyển trang kiểu segmented control -->
@@ -420,7 +462,7 @@
                         <TextBlock Text="{Binding PlanText}" Style="{StaticResource Footnote}" FontSize="13" Margin="0,2,0,0" />
                     </StackPanel>
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="TICK VIỆC LÀM HÔM NAY, KÉO ĐỂ ĐẶT MỤC TIÊU" Style="{StaticResource SectionHeader}" />
+                <TextBlock DockPanel.Dock="Top" Text="TICK TASK LÀM HÔM NAY, KÉO ĐỂ ĐẶT MỤC TIÊU" Style="{StaticResource SectionHeader}" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Border Style="{StaticResource GroupBox}">
                         <ItemsControl ItemsSource="{Binding OpenProjects}">
@@ -476,15 +518,15 @@
                     <TextBlock Text="{Binding StatsText}" Style="{StaticResource Footnote}" FontSize="13" Margin="0,2,0,0" />
                 </StackPanel>
 
-                <!-- Thêm việc to: ô nhập + nút "+" (Enter cũng được) -->
+                <!-- Thêm Task: ô nhập + nút "+" (Enter cũng được) -->
                 <Border DockPanel.Dock="Top" Style="{StaticResource GroupBox}" Padding="12,8">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Thêm" Padding="16,6" Margin="10,0,0,0"
                                 Command="{Binding AddProjectCommand}" />
                         <Button DockPanel.Dock="Left" Style="{StaticResource AddButton}" Margin="2,0,10,0" Command="{Binding AddProjectCommand}"
-                                ToolTip="Thêm việc to" />
+                                ToolTip="Thêm Task" />
                         <TextBox Style="{StaticResource Input}" Background="Transparent" Padding="2,4"
-                                 Tag="Thêm việc to, ví dụ Fire Lift Lobby · L2"
+                                 Tag="Thêm Task, ví dụ Fire Lift Lobby · L2"
                                  Text="{Binding NewProject, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding AddProjectCommand}" />
@@ -498,20 +540,66 @@
                         <ItemsControl ItemsSource="{Binding Projects}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Style="{StaticResource GroupBox}">
+                                    <Border x:Name="Card" Style="{StaticResource GroupBox}">
                                         <StackPanel>
                                             <!-- Đầu nhóm: tên việc to, hạn chót, % -->
-                                            <Grid x:Name="Head" Background="Transparent" Margin="16,12,8,0">
+                                            <Grid x:Name="Head" Background="Transparent" Margin="6,12,8,0">
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBox Style="{StaticResource Inline}" FontSize="17" FontWeight="SemiBold" Tag="Tên việc to"
+                                                <TextBlock Style="{StaticResource DragHandle}" Margin="0,0,4,0"
+                                                           PreviewMouseLeftButtonDown="HandleMouseDown" MouseMove="HandleMouseMove" PreviewMouseLeftButtonUp="HandleMouseUp" />
+                                                <TextBox Grid.Column="1" Style="{StaticResource Inline}" FontSize="17" FontWeight="SemiBold" Tag="Tên Task"
                                                          Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                                                <!-- Ngày hoàn thành: tự ghi khi đạt 100%, bấm để sửa (xong từ hôm trước) -->
+                                                <Grid Grid.Column="2" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                      Visibility="{Binding IsDone, Converter={StaticResource BoolToVisibility}}">
+                                                    <ToggleButton x:Name="DoneButton" Style="{StaticResource DoneChip}"
+                                                                  IsChecked="{Binding IsOpen, ElementName=DonePopup}"
+                                                                  ToolTip="{Binding CompletedText}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                            <TextBlock Text="{Binding CompletedLabel}" FontSize="13" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </ToggleButton>
+                                                    <Popup x:Name="DonePopup" PlacementTarget="{Binding ElementName=DoneButton}" Placement="Bottom"
+                                                           HorizontalOffset="-150" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True"
+                                                           PopupAnimation="Fade">
+                                                        <Border Background="#FF2C2C2E" BorderBrush="#FF48484A" BorderThickness="1" CornerRadius="14" Padding="12"
+                                                                Margin="0,0,10,10" Width="290" Tag="{Binding ElementName=DonePopup}" ButtonBase.Click="ClosePopupAfterChoice">
+                                                            <Border.Effect>
+                                                                <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.5" />
+                                                            </Border.Effect>
+                                                            <StackPanel>
+                                                                <TextBlock Text="Ngày hoàn thành" Style="{StaticResource Headline}" Margin="2,0,0,2" />
+                                                                <TextBlock Text="{Binding CompletedText}" Style="{StaticResource Footnote}" Margin="2,0,0,8" />
+                                                                <WrapPanel>
+                                                                    <Button Style="{StaticResource Tinted}" Padding="10,5" FontSize="13" Margin="0,0,6,6" Content="Hôm nay"
+                                                                            Command="{Binding SetCompletedCommand}" CommandParameter="today" />
+                                                                    <Button Style="{StaticResource Tinted}" Padding="10,5" FontSize="13" Margin="0,0,6,6" Content="Hôm qua"
+                                                                            Command="{Binding SetCompletedCommand}" CommandParameter="yesterday" />
+                                                                </WrapPanel>
+                                                                <TextBox Style="{StaticResource Input}" FontSize="13" Margin="0,4,0,8"
+                                                                         Tag="Hoặc gõ: 10/12, hôm qua, thứ 4… rồi Enter"
+                                                                         Text="{Binding CompletedDateText, UpdateSourceTrigger=LostFocus}" KeyDown="DeadlineTextKeyDown" />
+                                                                <Border Background="#FFF2F2F7" CornerRadius="10" Padding="2">
+                                                                    <Calendar SelectedDate="{Binding CompletedOn, Mode=TwoWay}" DisplayDate="{Binding CompletedOn, Mode=OneWay, TargetNullValue={x:Static sys:DateTime.Today}}"
+                                                                              DisplayDateEnd="{x:Static sys:DateTime.Today}"
+                                                                              IsTodayHighlighted="True" FirstDayOfWeek="Monday" BorderThickness="0" Background="Transparent"
+                                                                              HorizontalAlignment="Center" Tag="{Binding ElementName=DonePopup}"
+                                                                              PreviewMouseUp="CalendarMouseUp" />
+                                                                </Border>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </Popup>
+                                                </Grid>
                                                 <!-- Hạn chót: bấm mở bảng chọn (nút nhanh, ô gõ, lịch tháng) -->
-                                                <Grid Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <Grid Grid.Column="3" Margin="10,0,0,0" VerticalAlignment="Center">
                                                     <ToggleButton x:Name="DeadlineButton" Style="{StaticResource DeadlineChip}"
                                                                   IsChecked="{Binding IsOpen, ElementName=DeadlinePopup}"
                                                                   ToolTip="Đặt hạn chót">
@@ -559,11 +647,11 @@
                                                         </Border>
                                                     </Popup>
                                                 </Grid>
-                                                <TextBlock Grid.Column="2" Style="{StaticResource Headline}" FontSize="17" Width="64" TextAlignment="Right">
+                                                <TextBlock Grid.Column="4" Style="{StaticResource Headline}" FontSize="17" Width="64" TextAlignment="Right">
                                                     <Run Text="{Binding Percent, Mode=OneWay}" /><Run Text="%" />
                                                 </TextBlock>
-                                                <Button x:Name="Delete" Grid.Column="3" Style="{StaticResource Danger}" Content="&#xE74D;" Margin="6,0,0,0"
-                                                        Opacity="0" ToolTip="Xóa việc to và các việc con"
+                                                <Button x:Name="Delete" Grid.Column="5" Style="{StaticResource Danger}" Content="&#xE74D;" Margin="6,0,0,0"
+                                                        Opacity="0" ToolTip="Xóa Task và các việc con"
                                                         Command="{Binding DataContext.RemoveProjectCommand, ElementName=Root}" CommandParameter="{Binding}" />
                                             </Grid>
                                             <ProgressBar x:Name="Bar" Style="{StaticResource Progress}" Value="{Binding Percent, Mode=OneWay}" Margin="16,8,16,0" />
@@ -584,7 +672,7 @@
                                                     <DataTemplate>
                                                         <Grid x:Name="Row" Background="Transparent">
                                                             <Border Height="1" Background="{StaticResource Separator}" VerticalAlignment="Top" Margin="16,0,0,0" />
-                                                            <Grid Margin="16,4,8,4" MinHeight="36">
+                                                            <Grid Margin="6,4,8,4" MinHeight="36">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="160" />
@@ -593,8 +681,15 @@
                                                                     <ColumnDefinition Width="64" />
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <TextBox x:Name="Name" Style="{StaticResource Inline}" Tag="Tên việc con"
-                                                                         Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                                                                <DockPanel>
+                                                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource DragHandle}" FontSize="11" Margin="0,0,4,0"
+                                                                               PreviewMouseLeftButtonDown="HandleMouseDown" MouseMove="HandleMouseMove" PreviewMouseLeftButtonUp="HandleMouseUp" />
+                                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CompletedText}" Style="{StaticResource Footnote}" FontSize="12"
+                                                                               Foreground="{StaticResource GreenBrush}" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                                               Visibility="{Binding CompletedText, Converter={StaticResource NullToVisibility}}" />
+                                                                    <TextBox x:Name="Name" Style="{StaticResource Inline}" Tag="Tên việc con"
+                                                                             Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                                                                </DockPanel>
                                                                 <Slider Grid.Column="1" Style="{StaticResource IosSlider}" Value="{Binding Percent, Mode=TwoWay}" Margin="12,0,8,0" />
                                                                 <TextBlock Grid.Column="2" Style="{StaticResource Body}" TextAlignment="Right">
                                                                     <Run Text="{Binding Percent, Mode=OneWay}" /><Run Text="%" />
@@ -757,7 +852,16 @@
                                                         VerticalAlignment="Center" Visibility="{Binding IsPlanned, Converter={StaticResource BoolToVisibility}}">
                                                     <TextBlock x:Name="BadgeText" Text="Chưa đạt" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
                                                 </Border>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Headline}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" Style="{StaticResource Headline}" TextTrimming="CharacterEllipsis"
+                                                           MaxWidth="420" VerticalAlignment="Center" />
+                                                <!-- Ngày hoàn thành ngay cạnh tên -->
+                                                <Border x:Name="Done" CornerRadius="8" Padding="8,2" Margin="10,0,10,0" Background="#2630D158"
+                                                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                        Visibility="{Binding CompletedText, Converter={StaticResource NullToVisibility}}">
+                                                    <TextBlock x:Name="DoneText" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource GreenBrush}">
+                                                        <Run Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="10" /><Run Text=" " /><Run Text="{Binding CompletedText, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </Border>
                                             </DockPanel>
                                             <TextBlock Style="{StaticResource Body}" Margin="0,4,0,0">
                                                 <Run Text="{Binding StartPercent, Mode=OneWay}" Foreground="{StaticResource Secondary}" /><Run Text="% → " Foreground="{StaticResource Secondary}" /><Run Text="{Binding Percent, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="%" FontWeight="SemiBold" />
@@ -803,6 +907,10 @@
                                         </MultiDataTrigger>
                                         <DataTrigger Binding="{Binding IsAtRisk}" Value="True">
                                             <Setter TargetName="Forecast" Property="Foreground" Value="{StaticResource RedBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsLate}" Value="True">
+                                            <Setter TargetName="Done" Property="Background" Value="#26FF9F0A" />
+                                            <Setter TargetName="DoneText" Property="Foreground" Value="{StaticResource OrangeBrush}" />
                                         </DataTrigger>
                                     </DataTemplate.Triggers>
                                 </DataTemplate>

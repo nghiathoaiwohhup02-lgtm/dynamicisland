@@ -21,7 +21,7 @@ public static class DayReport
     private const string DaysHeader =
         "Ngay,Thu,ViecToHomNay,DatMucTieu,TangThem(%),PhatSinh,PhatSinh(phut),Pomodoro,CocNuoc,LanSync,GhiChu,Cach";
     private const string TasksHeader =
-        "Ngay,Loai,ViecTo,Viec,DauNgay(%),CuoiNgay(%),TangThem(%),MucTieu(%),Dat,LyDo,HanChot,DuBao,Pomodoro,Phut";
+        "Ngay,Loai,ViecTo,Viec,DauNgay(%),CuoiNgay(%),TangThem(%),MucTieu(%),Dat,LyDo,HanChot,NgayXong,DuBao,Pomodoro,Phut";
 
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private static readonly Encoding Utf8Bom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
@@ -51,13 +51,14 @@ public static class DayReport
         foreach (var p in state.Projects.Where(p => p.IsPlanned || p.Delta != 0 || p.PomodorosToday > 0))
         {
             var dat = p.Target is null ? "" : p.TargetMet ? "Đạt" : "Chưa đạt";
-            rows.Add(Row(date, "Việc to", p.Name, "", p.StartPercent, p.Percent, p.Delta, p.Target?.ToString() ?? "", dat,
-                p.TargetMet ? "" : p.MissReason ?? "", p.DeadlineText, p.ForecastText, p.PomodorosToday, ""));
+            rows.Add(Row(date, "Task", p.Name, "", p.StartPercent, p.Percent, p.Delta, p.Target?.ToString() ?? "", dat,
+                p.TargetMet ? "" : p.MissReason ?? "", p.DeadlineText, p.CompletedDateText, p.ForecastText, p.PomodorosToday, ""));
             foreach (var c in p.Children.Where(c => c.Delta != 0 || c.PomodorosToday > 0))
-                rows.Add(Row(date, "Việc con", p.Name, c.Name, c.StartPercent, c.Percent, c.Delta, "", "", "", "", "", c.PomodorosToday, ""));
+                rows.Add(Row(date, "Việc con", p.Name, c.Name, c.StartPercent, c.Percent, c.Delta, "", "", "", "",
+                    c.CompletedOn?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "", "", c.PomodorosToday, ""));
         }
         foreach (var i in interruptions)
-            rows.Add(Row(date, "Phát sinh", "", i.Name, "", "", "", "", "", "", "", "", "", i.Minutes));
+            rows.Add(Row(date, "Phát sinh", "", i.Name, "", "", "", "", "", "", "", "", "", "", i.Minutes));
 
         try
         {
