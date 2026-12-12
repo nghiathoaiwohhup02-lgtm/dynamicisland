@@ -7,10 +7,10 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 | Tab (Id) | Chức năng |
 | --- | --- |
 | Tổng quan (`overview`) | Đồng hồ, ngày, thời tiết hiện tại và 3 ngày tới (Open-Meteo, không cần API key). |
-| Trợ lý ngày (`day`) | Theo dõi đầu việc với % tự kéo. **8:45** (thứ 2 tới thứ 6) đảo báo các việc đang làm cần tiếp tục; máy tắt lúc đó thì báo ngay khi bật. Bấm "Bắt đầu ngày" để tắt lời nhắc. **18:30** đảo nhắc cập nhật % và bấm "Lưu tổng kết": ghi ra Excel (CSV) việc nào tăng bao nhiêu %, kèm số Pomodoro, cốc nước, lần Sync và ghi chú. Việc chưa 100% tự chuyển sang hôm sau; quên lưu thì sang ngày mới tự lưu thay. File ở `Documents\Tong-ket-ngay`: `tong-ket-ngay.csv` mỗi ngày một dòng, `tong-ket-viec.csv` mỗi việc mỗi ngày một dòng. |
+| Trợ lý ngày (`day`) | Việc to (hạng mục) chứa việc con; % việc to là trung bình % việc con, chưa có việc con thì kéo trực tiếp. Việc to có hạn chót; trợ lý tính tốc độ thật (3 tuần gần nhất), dự báo ngày xong và tô đỏ việc có nguy cơ trễ. **8:45** (thứ 2 tới thứ 6; máy tắt thì báo khi bật): tick việc to làm hôm nay và đặt mục tiêu %, có gợi ý theo tốc độ thật hoặc theo tốc độ cần để kịp hạn. **Trong ngày**: đảo chỉ hiện việc hôm nay, kéo % việc con, nút ▶ cạnh việc để chạy Pomodoro cho việc đó, ô "Phát sinh" bấm 15'/30'/60'/120' để ghi việc phát sinh và số phút mất. **18:30**: xem việc nào đạt mục tiêu, chưa đạt thì chọn lý do (bị chen việc, chờ người khác, ước sai, khác), xem gợi ý mục tiêu ngày mai, bấm "Lưu tổng kết". Kế hoạch, danh sách việc và tổng kết nằm trong cửa sổ riêng (nút cửa sổ trên đảo). Việc to xong 100% tự rời danh sách hôm sau; quên lưu thì sang ngày mới tự lưu. File Excel (CSV) ở `Documents\Tong-ket-ngay`: `tong-ket-ngay.csv` mỗi ngày một dòng, `tong-ket-viec.csv` từng việc to, việc con, việc phát sinh. Lần đầu mở bản 0.7, dữ liệu tab Việc cũ được chuyển sang: mỗi nhóm thành một việc to, mỗi đầu việc thành việc con. |
 | Báo cáo email (`report`) | Khi file báo cáo buổi sáng của hôm nay (`bao-cao-yyyy-MM-dd.html`) xuất hiện trong thư mục `Bao-cao-email`, đảo báo; bấm vào là mở trên trình duyệt. |
 | Nhạc (`media`) | Thu gọn chỉ hiện sóng nhạc cho kín đáo. Mở ra mới thấy tên bài, ca sĩ, ảnh bìa, nút trước/phát/tiếp. Không báo khi đổi bài. Dùng được với Spotify, YouTube trên Edge/Chrome, VLC... |
-| Pomodoro (`pomodoro`) | 25 phút tập trung, 5 phút nghỉ, sau 4 vòng nghỉ 15 phút. Có âm báo khi hết giờ. |
+| Pomodoro (`pomodoro`) | 25 phút tập trung, 5 phút nghỉ, sau 4 vòng nghỉ 15 phút. Có âm báo khi hết giờ. Dòng "việc" dưới đồng hồ: bấm để chọn việc từ Trợ lý ngày; mỗi vòng xong được tính cho việc đó. |
 | Nhắc Sync (`sync`) | Khi Revit đang mở, cứ 30 phút chưa Sync with Central thì đảo báo và chuyển đỏ. Tự nhận biết lần sync bằng cách **chỉ đọc** file journal của Revit; không mở file .rvt, không cần add-in, không tác động gì tới Revit. |
 | Uống nước (`water`) | Nhắc mỗi 60 phút trong giờ làm. Bấm "Đã uống" để điểm danh; thống kê hôm nay, 7 ngày, chuỗi ngày đạt mục tiêu. Dữ liệu ở `water.csv`. |
 | Vitamin (`vitamin`) | Nhắc uống vitamin mỗi sáng từ 08:00 (`VitaminTime`, để trống = tắt) cho tới khi bấm "Đã uống", 15 phút bung tin một lần. Xem 7 ngày gần nhất và chuỗi ngày liên tiếp. Dữ liệu ở `vitamin.csv`. |
@@ -103,7 +103,7 @@ src/DynamicIsland/
   Shell/                 cửa sổ đảo, hiệu ứng co giãn, khay hệ thống, phát hiện toàn màn hình
   Modules/
     Overview/            đồng hồ + thời tiết
-    Day/                 trợ lý ngày: báo đầu ngày, tổng kết cuối ngày ra CSV
+    Day/                 trợ lý ngày: việc to/việc con, kế hoạch sáng, tổng kết tối, dự báo, cửa sổ riêng
     Media/               điều khiển nhạc
     Pomodoro/
     SystemStatus/        pin + âm lượng
@@ -125,3 +125,4 @@ Mỗi tiện ích là một module độc lập. Hướng dẫn thêm module m�
 - **0.3**: khay file, OneDrive, lịch sử clipboard, ghi chú, việc cần làm.
 - Thêm: nhắc Sync with Central, nhắc uống nước.
 - **0.6**: Trợ lý ngày (báo đầu ngày, tổng kết cuối ngày); chỉ bật sẵn 7 tab hay dùng.
+- **0.7**: Trợ lý ngày theo đúng quy trình: việc to/việc con, mục tiêu buổi sáng, hạn chót và dự báo, việc phát sinh tính giờ, Pomodoro gắn việc, lý do chưa đạt, cửa sổ riêng.

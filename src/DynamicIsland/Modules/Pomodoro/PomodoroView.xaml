@@ -14,6 +14,19 @@
             </StackPanel>
             <TextBlock Text="{Binding RemainingText}" Style="{StaticResource Text}" FontSize="30" FontWeight="Light" />
             <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding Progress, Mode=OneWay}" Margin="0,2,16,0" />
+            <!-- Việc đang làm: bấm để chuyển sang việc khác trong Trợ lý ngày. -->
+            <Button Command="{Binding NextTaskCommand}" ClickMode="Press" Cursor="Hand" Focusable="False" HorizontalAlignment="Left" Margin="0,5,16,0"
+                    ToolTip="Bấm để chọn việc khác (lấy từ Trợ lý ngày)">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <TextBlock Text="&#xE787;" Style="{StaticResource Glyph}" FontSize="9" Foreground="{StaticResource TextDimBrush}" Margin="0,0,5,0" />
+                            <TextBlock Text="{Binding Focus.Label}" Style="{StaticResource DimText}" FontSize="10" TextTrimming="CharacterEllipsis" MaxWidth="230" />
+                            <TextBlock Text="&#xE76C;" Style="{StaticResource Glyph}" FontSize="7" Foreground="{StaticResource TextDimBrush}" Margin="4,1,0,0" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </StackPanel>
 
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
