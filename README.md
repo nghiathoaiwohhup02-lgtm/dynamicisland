@@ -7,6 +7,7 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 | Tab (Id) | Chức năng |
 | --- | --- |
 | Tổng quan (`overview`) | Đồng hồ, ngày, thời tiết hiện tại và 3 ngày tới (Open-Meteo, không cần API key). |
+| Trợ lý ngày (`day`) | Theo dõi đầu việc với % tự kéo. **8:45** (thứ 2 tới thứ 6) đảo báo các việc đang làm cần tiếp tục; máy tắt lúc đó thì báo ngay khi bật. Bấm "Bắt đầu ngày" để tắt lời nhắc. **18:30** đảo nhắc cập nhật % và bấm "Lưu tổng kết": ghi ra Excel (CSV) việc nào tăng bao nhiêu %, kèm số Pomodoro, cốc nước, lần Sync và ghi chú. Việc chưa 100% tự chuyển sang hôm sau; quên lưu thì sang ngày mới tự lưu thay. File ở `Documents\Tong-ket-ngay`: `tong-ket-ngay.csv` mỗi ngày một dòng, `tong-ket-viec.csv` mỗi việc mỗi ngày một dòng. |
 | Báo cáo email (`report`) | Khi file báo cáo buổi sáng của hôm nay (`bao-cao-yyyy-MM-dd.html`) xuất hiện trong thư mục `Bao-cao-email`, đảo báo; bấm vào là mở trên trình duyệt. |
 | Nhạc (`media`) | Thu gọn chỉ hiện sóng nhạc cho kín đáo. Mở ra mới thấy tên bài, ca sĩ, ảnh bìa, nút trước/phát/tiếp. Không báo khi đổi bài. Dùng được với Spotify, YouTube trên Edge/Chrome, VLC... |
 | Pomodoro (`pomodoro`) | 25 phút tập trung, 5 phút nghỉ, sau 4 vòng nghỉ 15 phút. Có âm báo khi hết giờ. |
@@ -21,6 +22,8 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 | Nút nhanh (`quick`) | Chụp màn hình, máy tính, thư mục Tải về, Notepad, Task Manager, Cài đặt, khóa máy. Thêm/sửa được. |
 
 Không dùng tab nào thì thêm Id của nó vào `HiddenModules` trong cấu hình.
+
+Từ bản 0.6 chỉ bật sẵn: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Ghi chú. Các tab Báo cáo email, Vitamin, Việc, Khay file, Clipboard, Pin và âm lượng, Nút nhanh được ẩn (một lần, khi mở bản 0.6). Muốn hiện lại tab nào thì xóa Id của nó khỏi `HiddenModules` rồi khởi động lại.
 
 Cách đảo hoạt động:
 
@@ -67,13 +70,17 @@ File `%AppData%\DynamicIsland\settings.json` được tạo ở lần chạy đ�
   "PomodoroShortBreakMinutes": 5,
   "PomodoroLongBreakMinutes": 15,
   "PomodoroRoundsBeforeLongBreak": 4,
-  "HiddenModules": [],               // vd. ["media", "system"]
+  "HiddenModules": ["report", "vitamin", "tasks", "files", "clipboard", "system", "quick"],
   "EmailReportFolder": "%USERPROFILE%\\Bao-cao-email",
   "SyncReminderMinutes": 30,         // 0 = tắt nhắc Sync
   "WaterReminderMinutes": 60,        // 0 = tắt nhắc uống nước
   "WaterGoalPerDay": 8,
   "WorkStart": "08:00",
   "WorkEnd": "17:30",
+  "DayStart": "08:45",               // Trợ lý ngày: báo việc cần tiếp tục
+  "DayEnd": "18:30",                 // Trợ lý ngày: nhắc tổng kết
+  "DayWeekdaysOnly": true,           // chỉ thứ 2 tới thứ 6
+  "DailyReportFolder": "%USERPROFILE%\\Documents\\Tong-ket-ngay",
   "HideWhenFullscreen": true,
   "QuickActions": [
     { "Name": "Dự án", "Glyph": "\uE8B7", "Target": "D:\\Projects" },
@@ -96,6 +103,7 @@ src/DynamicIsland/
   Shell/                 cửa sổ đảo, hiệu ứng co giãn, khay hệ thống, phát hiện toàn màn hình
   Modules/
     Overview/            đồng hồ + thời tiết
+    Day/                 trợ lý ngày: báo đầu ngày, tổng kết cuối ngày ra CSV
     Media/               điều khiển nhạc
     Pomodoro/
     SystemStatus/        pin + âm lượng
@@ -116,3 +124,4 @@ Mỗi tiện ích là một module độc lập. Hướng dẫn thêm module m�
 - **0.2**: báo cáo email buổi sáng (phần Outlook/Teams đã bỏ theo yêu cầu).
 - **0.3**: khay file, OneDrive, lịch sử clipboard, ghi chú, việc cần làm.
 - Thêm: nhắc Sync with Central, nhắc uống nước.
+- **0.6**: Trợ lý ngày (báo đầu ngày, tổng kết cuối ngày); chỉ bật sẵn 7 tab hay dùng.

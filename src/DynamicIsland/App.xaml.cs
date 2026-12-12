@@ -38,6 +38,7 @@ public partial class App : Application
         _http.DefaultRequestHeaders.UserAgent.ParseAdd($"DynamicIsland/{TrayIcon.Version}");
 
         var settings = SettingsStore.Load();
+        ModuleCatalog.ApplyDefaults(settings);
         var startupJustEnabled = StartupRegistration.Sync(settings);
         var autostart = e.Args.Contains(StartupRegistration.AutostartArgument, StringComparer.OrdinalIgnoreCase);
         var context = new IslandContext(settings, _http, Dispatcher);

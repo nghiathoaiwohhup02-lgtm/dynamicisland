@@ -1,0 +1,115 @@
+<UserControl x:Class="DynamicIsland.Modules.Day.DayView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root">
+    <UserControl.Resources>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="6,3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Tên việc: trông như chữ thường, bấm vào là sửa. -->
+        <Style x:Key="InlineInput" TargetType="TextBox" BasedOn="{StaticResource Input}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="2,1" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <!-- Đầu: lời chào / tiêu đề và nút theo lúc trong ngày. -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,2">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource PillButton}" Padding="10,3" Margin="0,0,4,0" Command="{Binding StartDayCommand}"
+                        Background="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                        Visibility="{Binding IsMorning, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="Bắt đầu ngày" />
+                </Button>
+                <Button Style="{StaticResource PillButton}" Padding="10,3" Margin="0,0,4,0" Command="{Binding SaveSummaryCommand}"
+                        FontWeight="SemiBold" ToolTip="Ghi tổng kết hôm nay ra file CSV (mở bằng Excel)">
+                    <TextBlock Text="{Binding SaveText}" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Content="&#xE8B7;" Width="24" Height="24" FontSize="11"
+                        Command="{Binding OpenReportsCommand}" ToolTip="Mở thư mục file tổng kết" />
+            </StackPanel>
+            <TextBlock Text="{Binding HeaderText}" Style="{StaticResource Text}" FontSize="13" FontWeight="SemiBold"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding StatsText}" Style="{StaticResource DimText}" FontSize="10" Margin="0,0,0,6" />
+
+        <!-- Cuối: ghi chú hôm nay và ô thêm việc. -->
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Style="{StaticResource DimText}" FontSize="10" Margin="0,3,0,0"
+                   Visibility="{Binding Message, Converter={StaticResource NullToVisibility}}" />
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+            <TextBlock Text="Ghi chú" Style="{StaticResource DimText}" FontSize="10" Width="46" VerticalAlignment="Center" />
+            <TextBox Style="{StaticResource Input}" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Ghi chú hôm nay, được lưu vào file tổng kết" />
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+            <TextBlock Text="Thêm việc" Style="{StaticResource DimText}" FontSize="10" Width="46" VerticalAlignment="Center" />
+            <TextBox Style="{StaticResource Input}" Text="{Binding NewTask, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="Gõ tên việc rồi nhấn Enter">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding AddTaskCommand}" />
+                </TextBox.InputBindings>
+            </TextBox>
+        </DockPanel>
+
+        <!-- Danh sách việc: tên (bấm để sửa), thanh kéo %, % và phần tăng hôm nay. -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Tasks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="34" />
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="Name" Style="{StaticResource InlineInput}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                     VerticalAlignment="Center" ToolTip="Bấm để sửa tên việc" />
+                            <Slider Grid.Column="1" Style="{StaticResource ThinSlider}" Minimum="0" Maximum="100"
+                                    TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10"
+                                    Value="{Binding Percent, Mode=TwoWay}" Margin="8,0,6,0" VerticalAlignment="Center"
+                                    ToolTip="Kéo để cập nhật % hoàn thành" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource Text}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Run Text="{Binding Percent, Mode=OneWay}" /><Run Text="%" />
+                            </TextBlock>
+                            <TextBlock Grid.Column="3" Text="{Binding DeltaText}" Style="{StaticResource Text}" FontSize="10"
+                                       Foreground="{StaticResource GreenBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                       ToolTip="Tăng thêm so với đầu ngày" />
+                            <Button Grid.Column="4" Style="{StaticResource IconButton}" Content="&#xE711;" Width="18" Height="18" FontSize="7"
+                                    Margin="4,0,0,0" Background="Transparent" ToolTip="Xóa việc"
+                                    Command="{Binding DataContext.RemoveTaskCommand, ElementName=Root}" CommandParameter="{Binding}" />
+                        </Grid>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                <Setter TargetName="Name" Property="Foreground" Value="{StaticResource GreenBrush}" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

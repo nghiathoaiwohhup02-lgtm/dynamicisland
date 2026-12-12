@@ -153,6 +153,8 @@ public sealed partial class PomodoroModule : IslandModule
         if (Phase == PomodoroPhase.Work)
         {
             CompletedRounds++;
+            // Chỉ ghi vòng chạy hết giờ (bỏ qua bằng nút "Bỏ qua" thì không tính) để Trợ lý ngày tổng kết.
+            if (announce) ActivityLog.Append(ActivityLog.Pomodoro, DateTime.Now);
             var longBreak = CompletedRounds % Math.Max(1, S.PomodoroRoundsBeforeLongBreak) == 0;
             var next = longBreak ? PomodoroPhase.LongBreak : PomodoroPhase.ShortBreak;
             if (announce)

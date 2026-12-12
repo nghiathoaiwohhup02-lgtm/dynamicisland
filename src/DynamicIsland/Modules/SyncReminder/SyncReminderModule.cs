@@ -21,6 +21,7 @@ public sealed partial class SyncReminderModule : IslandModule
     private DateTime _nextPeek;
     private DateTime _sessionStart;
     private DateTime _snoozedUntil;
+    private DateTime _lastLogged = DateTime.Now.AddMinutes(-1);
 
     [ObservableProperty] private bool _isRevitRunning;
     [ObservableProperty] private DateTime? _lastSync;
@@ -112,6 +113,12 @@ public sealed partial class SyncReminderModule : IslandModule
     private void MarkSynced(DateTime when, bool fromJournal)
     {
         LastSync = when;
+        // Journal có thể báo lại lần sync cũ (mở lại Revit, khởi động lại đảo): chỉ ghi lần mới.
+        if (when > _lastLogged)
+        {
+            _lastLogged = when;
+            ActivityLog.Append(ActivityLog.Sync, when);
+        }
         _nextPeek = when + Interval;
         IsOverdue = IsLive = false;
         if (fromJournal) Log.Info($"Thấy Sync with Central trong journal lúc {when:HH:mm:ss}");
