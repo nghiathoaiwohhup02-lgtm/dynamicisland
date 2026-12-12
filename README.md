@@ -23,7 +23,7 @@ Thanh đen co giãn ở giữa mép trên màn hình, kiểu Dynamic Island củ
 
 Không dùng tab nào thì thêm Id của nó vào `HiddenModules` trong cấu hình.
 
-Từ bản 0.6 chỉ bật sẵn: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Ghi chú. Các tab Báo cáo email, Vitamin, Việc, Khay file, Clipboard, Pin và âm lượng, Nút nhanh được ẩn (một lần, khi mở bản 0.6). Muốn hiện lại tab nào thì xóa Id của nó khỏi `HiddenModules` rồi khởi động lại.
+Bật sẵn: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Vitamin, Ghi chú. Các tab Báo cáo email, Việc, Khay file, Clipboard, Pin và âm lượng, Nút nhanh được ẩn (một lần, khi mở bản 0.6). Vitamin bị ẩn ở bản 0.6 và 0.7, được bật lại một lần khi mở bản 0.7.1. Muốn hiện lại tab nào thì xóa Id của nó khỏi `HiddenModules` rồi khởi động lại.
 
 Cách đảo hoạt động:
 
@@ -70,7 +70,7 @@ File `%AppData%\DynamicIsland\settings.json` được tạo ở lần chạy đ�
   "PomodoroShortBreakMinutes": 5,
   "PomodoroLongBreakMinutes": 15,
   "PomodoroRoundsBeforeLongBreak": 4,
-  "HiddenModules": ["report", "vitamin", "tasks", "files", "clipboard", "system", "quick"],
+  "HiddenModules": ["report", "tasks", "files", "clipboard", "system", "quick"],
   "EmailReportFolder": "%USERPROFILE%\\Bao-cao-email",
   "SyncReminderMinutes": 30,         // 0 = tắt nhắc Sync
   "WaterReminderMinutes": 60,        // 0 = tắt nhắc uống nước
@@ -126,3 +126,4 @@ Mỗi tiện ích là một module độc lập. Hướng dẫn thêm module m�
 - Thêm: nhắc Sync with Central, nhắc uống nước.
 - **0.6**: Trợ lý ngày (báo đầu ngày, tổng kết cuối ngày); chỉ bật sẵn 7 tab hay dùng.
 - **0.7**: Trợ lý ngày theo đúng quy trình: việc to/việc con, mục tiêu buổi sáng, hạn chót và dự báo, việc phát sinh tính giờ, Pomodoro gắn việc, lý do chưa đạt, cửa sổ riêng.
+- **0.7.1**: bật lại nhắc uống vitamin.

@@ -28,19 +28,24 @@ public static class ModuleCatalog
         return All.Where(entry => !hidden.Contains(entry.Id)).Select(entry => entry.Create()).ToList();
     }
 
-    // Bản 0.6: chỉ giữ Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Ghi chú.
+    // Bộ tab mặc định: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Vitamin, Ghi chú.
     // Các tab dưới đây ẩn mặc định; xóa Id khỏi HiddenModules trong cấu hình là hiện lại.
-    private const int LayoutVersion = 1;
-    private static readonly string[] HiddenByDefault = ["report", "vitamin", "tasks", "files", "clipboard", "system", "quick"];
+    // Bản 1 (0.6): ẩn 7 tab ít dùng, có cả Vitamin. Bản 2 (0.7.1): bật lại Vitamin theo yêu cầu.
+    private const int LayoutVersion = 2;
+    private static readonly string[] HiddenByDefault = ["report", "tasks", "files", "clipboard", "system", "quick"];
+    private static readonly string[] ShownAgainInVersion2 = ["vitamin"];
 
     /// <summary>Áp bộ tab mặc định một lần cho mỗi phiên bản bộ tab; sau đó người dùng sửa HiddenModules thoải mái.</summary>
     public static void ApplyDefaults(SettingsStore store)
     {
         var settings = store.Current;
         if (settings.ModuleLayoutVersion >= LayoutVersion) return;
-        foreach (var id in HiddenByDefault)
-            if (!settings.HiddenModules.Contains(id, StringComparer.OrdinalIgnoreCase))
-                settings.HiddenModules.Add(id);
+        if (settings.ModuleLayoutVersion < 1)
+            foreach (var id in HiddenByDefault)
+                if (!settings.HiddenModules.Contains(id, StringComparer.OrdinalIgnoreCase))
+                    settings.HiddenModules.Add(id);
+        if (settings.ModuleLayoutVersion < 2)
+            settings.HiddenModules.RemoveAll(id => ShownAgainInVersion2.Contains(id, StringComparer.OrdinalIgnoreCase));
         settings.ModuleLayoutVersion = LayoutVersion;
         store.Save();
     }
