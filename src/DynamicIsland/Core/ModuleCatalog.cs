@@ -30,7 +30,7 @@ public static class ModuleCatalog
 
     // Bộ tab mặc định: Tổng quan, Trợ lý ngày, Nhạc, Pomodoro, Nhắc Sync, Uống nước, Vitamin, Ghi chú.
     // Các tab dưới đây ẩn mặc định; xóa Id khỏi HiddenModules trong cấu hình là hiện lại.
-    // Bản 1 (0.6): ẩn 7 tab ít dùng, có cả Vitamin. Bản 2 (0.7.1): bật lại Vitamin theo yêu cầu.
+    // Bản 1 (0.6): ẩn 7 tab ít dùng, có cả Vitamin. Bản 2 (0.8): bật lại Vitamin theo yêu cầu.
     private const int LayoutVersion = 2;
     private static readonly string[] HiddenByDefault = ["report", "tasks", "files", "clipboard", "system", "quick"];
     private static readonly string[] ShownAgainInVersion2 = ["vitamin"];
